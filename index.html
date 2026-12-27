@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Security Issues — دليل المحاضرات</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    window.COURSE_MANIFEST = null;
+    window.LECTURES_DATA = {};
+  </script>
+</head>
+<body>
+  <div class="app-root">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-right">
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="فتح القائمة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <button class="brand" id="brandHomeBtn" title="العودة للصفحة الرئيسية">
+          <span class="brand-mark">02</span>
+          <span class="brand-text">
+            <strong>AI Security Issues</strong>
+            <span>02-24-06409 · Lecture Notes</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="topbar-left">
+        <button class="icon-btn search-trigger" id="openSearchBtn" title="بحث في كل المحاضرات (Ctrl+K)">
+          <span class="search-trigger-inner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="search-label">ابحث في المحاضرات (418 سلايد)</span>
+          </span>
+          <span class="kbd">Ctrl+K</span>
+        </button>
+
+        <div class="font-controls" title="حجم الخط">
+          <button id="fontDownBtn" type="button" aria-label="تصغير الخط">A-</button>
+          <button id="fontResetBtn" type="button" aria-label="الحجم الافتراضي">A</button>
+          <button id="fontUpBtn" type="button" aria-label="تكبير الخط">A+</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+    <!-- Layout -->
+    <div class="layout">
+      <aside class="sidebar" id="sidebar" aria-label="قائمة المحاضرات والسلايدات">
+        <button class="home-nav-btn" id="sidebarHomeBtn">
+          <span class="home-nav-label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+            <span>الرئيسية / كل المحاضرات</span>
+          </span>
+          <span id="sidebarOverallPct" class="mono-pct">0%</span>
+        </button>
+
+        <div>
+          <div class="side-section-title">
+            <span>المحاضرات (8)</span>
+            <span id="sidebarTotalSlides">418 سلايد</span>
+          </div>
+          <div class="lec-list" id="sidebarLecList"></div>
+        </div>
+
+        <div id="sidebarSlideNavContainer"></div>
+        <div id="sidebarQuizContainer"></div>
+      </aside>
+
+      <main class="main" id="mainView">
+        <div class="empty-state">جاري تحميل المحاضرات...</div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="بحث في المحاضرات">
+    <div class="search-modal">
+      <div class="search-input-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="searchInput" placeholder="ابحث بالعربي أو الإنجليزي (مثال: SVM، Naive Bayes، phishing، firewall)..." autocomplete="off" />
+        <button class="btn sm" id="closeSearchBtn" type="button">إغلاق</button>
+      </div>
+      <div class="search-meta-bar">
+        <span id="searchCountLabel">اكتب أي مصطلح للبحث داخل الشرح العربي، الجداول، المعادلات، وملاحظات الدكتور.</span>
+        <span><span class="kbd">Esc</span> للإغلاق</span>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox-backdrop" id="lightbox" role="dialog" aria-modal="true" aria-label="تكبير صورة السلايد">
+    <div class="lightbox-bar">
+      <div class="lightbox-title-wrap">
+        <strong id="lightboxTitle">Slide</strong>
+      </div>
+      <div class="lightbox-controls">
+        <button class="btn sm" id="lbPrevBtn" type="button">السابقة</button>
+        <button class="btn sm" id="lbNextBtn" type="button">التالية</button>
+        <button class="btn sm" id="lbZoomOutBtn" type="button">−</button>
+        <button class="btn sm" id="lbZoomResetBtn" type="button">100%</button>
+        <button class="btn sm" id="lbZoomInBtn" type="button">+</button>
+        <button class="btn sm primary" id="lbCloseBtn" type="button">إغلاق</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+      <img id="lightboxImg" alt="Slide preview" />
+    </div>
+  </div>
+
+  <!-- Data scripts (100% offline file:// compatible) -->
+  <script src="data/manifest.js"></script>
+  <script src="data/lec1.js"></script>
+  <script src="data/lec2.js"></script>
+  <script src="data/lec3.js"></script>
+  <script src="data/lec4.js"></script>
+  <script src="data/lec5.js"></script>
+  <script src="data/lec6.js"></script>
+  <script src="data/lec7.js"></script>
+  <script src="data/lec8.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
