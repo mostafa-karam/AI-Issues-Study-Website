@@ -38,7 +38,7 @@
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {}
+    } catch { }
   }
 
   function getLectures() {
@@ -351,17 +351,17 @@
           ${filtered.length ? `
             <div class="slide-grid">
               ${filtered.map((s) => {
-                const k = slideKey(lec.lecture, s.num);
-                const cls = [
-                  "sgrid-btn",
-                  state.done[k] ? "done" : "",
-                  state.flagged[k] ? "flagged" : "",
-                  s.hidden ? "hidden-slide" : "",
-                  (s.speakerNotesEn && s.speakerNotesEn.trim()) ? "has-notes" : "",
-                  (state.viewMode === "study" && currentRoute.slide === s.num) ? "active" : ""
-                ].filter(Boolean).join(" ");
-                return `<button class="${cls}" data-jump-slide="${s.num}" title="${esc(s.titleAr || s.titleEn)}">${s.num}</button>`;
-              }).join("")}
+        const k = slideKey(lec.lecture, s.num);
+        const cls = [
+          "sgrid-btn",
+          state.done[k] ? "done" : "",
+          state.flagged[k] ? "flagged" : "",
+          s.hidden ? "hidden-slide" : "",
+          (s.speakerNotesEn && s.speakerNotesEn.trim()) ? "has-notes" : "",
+          (state.viewMode === "study" && currentRoute.slide === s.num) ? "active" : ""
+        ].filter(Boolean).join(" ");
+        return `<button class="${cls}" data-jump-slide="${s.num}" title="${esc(s.titleAr || s.titleEn)}">${s.num}</button>`;
+      }).join("")}
             </div>
           ` : `<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px 0;">لا توجد سلايدات مطابقة لهذا الفلتر.</div>`}
           <div class="legend">
@@ -474,11 +474,11 @@
 
       <section class="lectures-grid">
         ${lectures.map((l) => {
-          const ld = lecDoneCount(l);
-          const lp = Math.round((ld / l.slides.length) * 100);
-          const hiddenCnt = l.slides.filter((s) => s.hidden).length;
-          const notesCnt = l.slides.filter((s) => s.speakerNotesEn && s.speakerNotesEn.trim()).length;
-          return `
+      const ld = lecDoneCount(l);
+      const lp = Math.round((ld / l.slides.length) * 100);
+      const hiddenCnt = l.slides.filter((s) => s.hidden).length;
+      const notesCnt = l.slides.filter((s) => s.speakerNotesEn && s.speakerNotesEn.trim()).length;
+      return `
             <article class="lec-card">
               <div class="lec-card-head">
                 <span class="lec-badge">Lecture ${l.lecture}</span>
@@ -499,7 +499,7 @@
               </div>
             </article>
           `;
-        }).join("")}
+    }).join("")}
       </section>
 
       <div class="section-heading">
@@ -734,10 +734,10 @@
       <div class="slide-nav-bar">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           ${canPrev
-            ? `<button class="btn sm" id="prevSlideBtn">→ السلايد السابقة (${slideNum - 1})</button>`
-            : prevLec
-              ? `<button class="btn sm" id="prevLecBtn">→ نهاية المحاضرة ${prevLec.lecture}</button>`
-              : `<button class="btn sm" disabled>→ بداية المنهج</button>`}
+        ? `<button class="btn sm" id="prevSlideBtn">→ السلايد السابقة (${slideNum - 1})</button>`
+        : prevLec
+          ? `<button class="btn sm" id="prevLecBtn">→ نهاية المحاضرة ${prevLec.lecture}</button>`
+          : `<button class="btn sm" disabled>→ بداية المنهج</button>`}
         </div>
 
         <form class="jump-form" id="jumpSlideForm">
@@ -749,10 +749,10 @@
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           ${canNext
-            ? `<button class="btn primary sm" id="nextSlideBtn">السلايد التالية (${slideNum + 1}) ←</button>`
-            : nextLec
-              ? `<button class="btn primary sm" id="nextLecBtn">المحاضرة التالية (${nextLec.lecture}) ←</button>`
-              : `<button class="btn success sm" id="finishCourseBtn">نهاية المنهج — العودة للرئيسية</button>`}
+        ? `<button class="btn primary sm" id="nextSlideBtn">السلايد التالية (${slideNum + 1}) ←</button>`
+        : nextLec
+          ? `<button class="btn primary sm" id="nextLecBtn">المحاضرة التالية (${nextLec.lecture}) ←</button>`
+          : `<button class="btn success sm" id="finishCourseBtn">نهاية المنهج — العودة للرئيسية</button>`}
         </div>
       </div>
     `;

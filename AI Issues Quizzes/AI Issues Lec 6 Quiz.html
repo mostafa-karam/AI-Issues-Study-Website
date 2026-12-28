@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AI Security // Lecture 06 Assessment</title>
+  <style>
+    :root {
+      --bg: #070d14;
+      --panel: #101a25;
+      --panel2: #0d1620;
+      --border: #243b48;
+      --muted: #8ca3ae;
+      --text: #e5f2f5;
+      --cyan: #38e3c0;
+      --cyan2: #81ffe4;
+      --red: #ff768c;
+      --yellow: #f9c96b;
+      --blue: #70acfa;
+      --mono: 'Consolas', 'SFMono-Regular', 'Liberation Mono', monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      min-height: 100%;
+      scroll-behavior: smooth
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font: 15px/1.6 var(--sans);
+      background: radial-gradient(ellipse at 85% 0%, #12382e48, transparent 42%), linear-gradient(110deg, #070d14, #08131a 65%, #070d14);
+      min-height: 100vh
+    }
+
+    body:before {
+      position: fixed;
+      content: "";
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(#40e3bc08 1px, transparent 1px), linear-gradient(90deg, #40e3bc08 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+      z-index: -1
+    }
+
+    button,
+    select {
+      font: inherit
+    }
+
+    button {
+      cursor: pointer
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px
+    }
+
+    button:disabled {
+      opacity: .42;
+      cursor: not-allowed
+    }
+
+    button {
+      border-radius: 7px;
+      transition: background .15s, border-color .15s, transform .15s
+    }
+
+    button:not(:disabled):active {
+      transform: translateY(1px)
+    }
+
+    a {
+      color: var(--cyan)
+    }
+
+    .shell {
+      max-width: 1260px;
+      margin: auto;
+      padding: 0 28px 38px
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 0 19px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 13px
+    }
+
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border: 1px solid #38e3c077;
+      background: #12352d;
+      border-radius: 10px;
+      box-shadow: 0 0 21px #38e3c012
+    }
+
+    .brand-icon svg {
+      width: 27px;
+      height: 27px;
+      stroke: var(--cyan);
+      fill: none
+    }
+
+    .brand {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: .035em;
+      line-height: 1.25;
+      color: var(--cyan2)
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+      font: 11px var(--mono);
+      color: var(--muted)
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 11px var(--cyan)
+    }
+
+    .hero {
+      padding: 30px 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px
+    }
+
+    .eyebrow {
+      font: 12px var(--mono);
+      color: var(--cyan);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin: 0 0 9px
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 45px);
+      letter-spacing: -.045em;
+      line-height: 1.1;
+      margin: 0 0 9px
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    .timer {
+      min-width: 135px;
+      text-align: right
+    }
+
+    .timer small {
+      display: block;
+      color: var(--muted);
+      font: 10px var(--mono);
+      letter-spacing: .12em
+    }
+
+    .timer strong {
+      display: block;
+      color: var(--cyan2);
+      font: 25px/1.4 var(--mono);
+      font-variant-numeric: tabular-nums
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0 0 16px
+    }
+
+    .metric {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 16px;
+      min-height: 74px
+    }
+
+    .metric-label {
+      font: 10px var(--mono);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em
+    }
+
+    .metric-value {
+      font: 22px/1.5 var(--mono);
+      font-weight: bold
+    }
+
+    .metric-value.accent {
+      color: var(--cyan2)
+    }
+
+    .meter {
+      height: 4px;
+      background: #253742;
+      border-radius: 6px;
+      margin: 5px 0 0;
+      overflow: hidden
+    }
+
+    .meter>div {
+      height: 100%;
+      background: linear-gradient(90deg, #17a087, var(--cyan));
+      width: 0;
+      transition: width .22s
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 16px;
+      align-items: start
+    }
+
+    .card {
+      background: linear-gradient(160deg, #111d29, #0d1720);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 14px 42px #0003
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 25px;
+      background: #0a131d;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .tag {
+      font: 11px var(--mono);
+      color: var(--cyan);
+      letter-spacing: .05em
+    }
+
+    .question-count {
+      font: 12px var(--mono);
+      color: var(--muted)
+    }
+
+    .qbody {
+      padding: 24px 27px 28px
+    }
+
+    .qheader {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 0
+    }
+
+    .qheader h2 {
+      font: 600 clamp(18px, 2vw, 23px)/1.45 var(--sans);
+      margin: 12px 0 20px;
+      letter-spacing: -.015em
+    }
+
+    .kind {
+      display: inline-flex;
+      border: 1px solid #315261;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font: 10px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #bcd3d9
+    }
+
+    .flag {
+      border: 1px solid #344955;
+      background: #101c27;
+      color: var(--muted);
+      padding: 7px 12px;
+      white-space: nowrap;
+      font-size: 12px
+    }
+
+    .flag.active {
+      border-color: #f9c96b99;
+      color: var(--yellow);
+      background: #332a1b
+    }
+
+    .flag svg {
+      height: 13px;
+      width: 13px;
+      vertical-align: -2px;
+      margin-right: 4px;
+      fill: none;
+      stroke: currentColor
+    }
+
+    .data-table {
+      overflow: auto;
+      margin: 0 0 19px;
+      border: 1px solid #314651;
+      border-radius: 7px;
+      background: #0b141d
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px;
+      line-height: 1.5
+    }
+
+    th {
+      background: #172733;
+      color: #aef2e4;
+      font-family: var(--mono);
+      text-align: left;
+      font-size: 11px;
+      letter-spacing: .02em
+    }
+
+    th,
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #263743
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0
+    }
+
+    tbody tr:nth-child(even) {
+      background: #111f2a88
+    }
+
+    .answer-list {
+      display: grid;
+      gap: 10px
+    }
+
+    .choice {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      text-align: left;
+      padding: 13px 15px;
+      min-height: 64px;
+      border-radius: 9px;
+      background: #0b151e;
+      border: 1px solid #29404c;
+      color: #d7e9ed;
+      font-size: 14px;
+      line-height: 1.48
+    }
+
+    .choice:hover:not(:disabled) {
+      border-color: #54b9a6;
+      background: #112b2b
+    }
+
+    .choice.selected {
+      background: #12382e;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px #38e3c025
+    }
+
+    .choice .letter {
+      height: 33px;
+      width: 33px;
+      flex: none;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font: 13px var(--mono);
+      color: #95aeb6;
+      border: 1px solid #314857;
+      background: #152530
+    }
+
+    .choice.selected .letter {
+      color: #051812;
+      background: var(--cyan);
+      border-color: var(--cyan);
+      font-weight: bold
+    }
+
+    .choice .option-text {
+      flex: 1
+    }
+
+    .radio-indicator {
+      width: 17px;
+      height: 17px;
+      flex: none;
+      border-radius: 50%;
+      border: 1px solid #48616d;
+      position: relative
+    }
+
+    .choice.selected .radio-indicator {
+      border-color: var(--cyan)
+    }
+
+    .choice.selected .radio-indicator:after {
+      position: absolute;
+      content: "";
+      inset: 4px;
+      border-radius: 50%;
+      background: var(--cyan)
+    }
+
+    .choice.correct {
+      border-color: var(--cyan);
+      background: #10372c
+    }
+
+    .choice.correct .letter {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #052019
+    }
+
+    .choice.wrong {
+      border-color: var(--red);
+      background: #321b29
+    }
+
+    .choice.wrong .letter {
+      background: var(--red);
+      border-color: var(--red);
+      color: #260710
+    }
+
+    .choice:disabled,
+    .choice:disabled .radio-indicator {
+      opacity: 1;
+      cursor: default
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 16px 26px;
+      border-top: 1px solid var(--border);
+      background: #0b151e
+    }
+
+    .actions .spacer {
+      flex: 1
+    }
+
+    .btn {
+      border: 1px solid #354953;
+      background: #16232f;
+      color: var(--text);
+      padding: 10px 17px;
+      font-size: 13px;
+      font-weight: 600
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #263b47;
+      border-color: #51707d
+    }
+
+    .btn.primary {
+      background: var(--cyan);
+      color: #06251e;
+      border-color: var(--cyan);
+      font-weight: 750
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--cyan2)
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      padding: 9px 8px
+    }
+
+    .btn.ghost:hover:not(:disabled) {
+      color: var(--text);
+      background: #243541
+    }
+
+    .btn.warn {
+      background: #40252b;
+      color: #ffd0d9;
+      border-color: #9b4555
+    }
+
+    .sidebar {
+      display: grid;
+      gap: 13px;
+      position: sticky;
+      top: 14px
+    }
+
+    .side-card {
+      border: 1px solid var(--border);
+      background: #0d1822;
+      border-radius: 10px;
+      padding: 18px
+    }
+
+    .side-card h2 {
+      font-size: 14px;
+      margin: 0 0 3px;
+      letter-spacing: -.01em
+    }
+
+    .side-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 15px
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px
+    }
+
+    .nav-btn {
+      aspect-ratio: 1;
+      border: 1px solid #314653;
+      background: #13222e;
+      color: #a9c1ca;
+      font: 12px var(--mono);
+      position: relative;
+      padding: 0;
+      min-width: 0
+    }
+
+    .nav-btn.done {
+      background: #124a3d;
+      border-color: #2d9f85;
+      color: #c9ffea
+    }
+
+    .nav-btn.flagged:after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      width: 6px;
+      height: 6px;
+      top: 3px;
+      right: 3px;
+      background: var(--yellow)
+    }
+
+    .nav-btn.active {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px
+    }
+
+    .nav-btn:hover {
+      border-color: var(--cyan)
+    }
+
+    .nav-btn.result-right {
+      background: #174d3b;
+      color: #baffdc;
+      border-color: #2d9f85
+    }
+
+    .nav-btn.result-wrong {
+      background: #482330;
+      border-color: #c76579;
+      color: #ffd9de
+    }
+
+    .nav-btn.result-skip {
+      background: #30291d;
+      color: #eed28c;
+      border-color: #7c6635
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 10px;
+      margin: 15px 0 1px;
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: #13222e;
+      border: 1px solid #314653
+    }
+
+    .swatch.done {
+      background: #124a3d;
+      border-color: #2d9f85
+    }
+
+    .swatch.flagged {
+      background: var(--yellow);
+      border-color: var(--yellow)
+    }
+
+    .swatch.current {
+      background: transparent;
+      border: 1px solid var(--cyan)
+    }
+
+    .swatch.wrong {
+      background: #482330;
+      border-color: #c76579
+    }
+
+    .swatch.skip {
+      background: #30291d;
+      border-color: #7c6635
+    }
+
+    .full {
+      width: 100%;
+      margin-top: 14px
+    }
+
+    .keyboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .keyboard kbd {
+      font: 10px var(--mono);
+      background: #16232f;
+      border: 1px solid #344854;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #cbdee4
+    }
+
+    .side-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px
+    }
+
+    .footer {
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      font: 11px var(--mono);
+      color: #75909d;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px
+    }
+
+    .explanation {
+      margin-top: 19px;
+      background: #101f28;
+      border: 1px solid #365362;
+      border-left: 3px solid var(--cyan);
+      padding: 16px;
+      border-radius: 7px
+    }
+
+    .explanation h3 {
+      font-size: 13px;
+      margin: 0 0 6px;
+      color: var(--cyan2)
+    }
+
+    .explanation p {
+      margin: 0;
+      font-size: 14px;
+      color: #c5d9df
+    }
+
+    .explanation.wrong {
+      border-left-color: var(--red)
+    }
+
+    .explanation.wrong h3 {
+      color: var(--red)
+    }
+
+    .explanation.skipped {
+      border-left-color: var(--yellow)
+    }
+
+    .explanation.skipped h3 {
+      color: var(--yellow)
+    }
+
+    .hidden {
+      display: none !important
+    }
+
+    .results {
+      margin-bottom: 16px
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 26px;
+      padding: 25px;
+      align-items: center
+    }
+
+    .score-ring {
+      --percent: 0;
+      --ring: var(--cyan);
+      border-radius: 50%;
+      width: 166px;
+      height: 166px;
+      background: conic-gradient(var(--ring) calc(var(--percent)*1%), #273743 0);
+      padding: 10px;
+      display: grid;
+      place-items: center
+    }
+
+    .score-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #0d1821;
+      display: grid;
+      place-content: center;
+      text-align: center
+    }
+
+    .score-inner strong {
+      font: 700 34px var(--mono);
+      letter-spacing: -.05em
+    }
+
+    .score-inner span {
+      font: 12px var(--mono);
+      color: var(--muted)
+    }
+
+    .summary h2 {
+      font-size: 27px;
+      letter-spacing: -.035em;
+      margin: 0 0 7px
+    }
+
+    .summary p {
+      color: var(--muted);
+      margin: 0 0 16px
+    }
+
+    .totals {
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+      font: 13px var(--mono)
+    }
+
+    .totals b {
+      color: var(--cyan2)
+    }
+
+    .totals .wrong-total b {
+      color: var(--red)
+    }
+
+    .totals .skip-total b {
+      color: var(--yellow)
+    }
+
+    .topic-performance {
+      border-top: 1px solid var(--border);
+      padding: 20px 25px;
+      display: grid;
+      gap: 9px
+    }
+
+    .topic-performance h3 {
+      margin: 0 0 3px;
+      font-size: 14px
+    }
+
+    .topic-row {
+      display: grid;
+      grid-template-columns: 135px 1fr 65px;
+      gap: 12px;
+      align-items: center;
+      font-size: 12px;
+      color: #b6cbd1
+    }
+
+    .topic-row .meter {
+      margin: 0;
+      height: 6px
+    }
+
+    .topic-row output {
+      text-align: right;
+      font: 12px var(--mono)
+    }
+
+    .filter {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px
+    }
+
+    .filter button {
+      padding: 6px 8px;
+      border: 1px solid #344b58;
+      color: #b3c8d0;
+      background: #0b151d;
+      font-size: 11px
+    }
+
+    .filter button.active {
+      border-color: var(--cyan);
+      color: var(--cyan2);
+      background: #12382e
+    }
+
+    .review-count {
+      font: 11px var(--mono);
+      color: var(--muted);
+      margin-bottom: 10px
+    }
+
+    dialog {
+      width: min(92vw, 440px);
+      padding: 0;
+      color: var(--text);
+      border: 1px solid #3d626d;
+      border-radius: 13px;
+      background: #101d27;
+      box-shadow: 0 22px 90px #000a
+    }
+
+    dialog::backdrop {
+      background: #02060bba;
+      backdrop-filter: blur(3px)
+    }
+
+    .dialog-body {
+      padding: 24px
+    }
+
+    .dialog-body h2 {
+      font-size: 20px;
+      margin: 0 0 10px
+    }
+
+    .dialog-body p {
+      color: #aac0c8;
+      font-size: 14px;
+      margin: 0 0 20px
+    }
+
+    .dialog-footer {
+      border-top: 1px solid var(--border);
+      padding: 15px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 5;
+      max-width: 90vw;
+      background: #12382e;
+      border: 1px solid var(--cyan);
+      color: #c6ffec;
+      font-size: 13px;
+      border-radius: 8px;
+      padding: 11px 16px;
+      box-shadow: 0 8px 25px #0007;
+      display: none
+    }
+
+    @media(max-width:950px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr) 255px
+      }
+
+      .shell {
+        padding: 0 18px 28px
+      }
+
+      .side-card {
+        padding: 13px
+      }
+
+      .qbody {
+        padding: 20px
+      }
+
+      .card-top,
+      .actions {
+        padding-left: 20px;
+        padding-right: 20px
+      }
+
+      .nav-grid {
+        gap: 6px
+      }
+    }
+
+    @media(max-width:720px) {
+      .layout {
+        grid-template-columns: 1fr
+      }
+
+      .sidebar {
+        position: static;
+        grid-row: 2
+      }
+
+      .hero {
+        padding-top: 22px;
+        align-items: flex-start
+      }
+
+      .hero h1 {
+        font-size: 29px
+      }
+
+      .timer {
+        min-width: auto
+      }
+
+      .timer strong {
+        font-size: 20px
+      }
+
+      .metrics {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px
+      }
+
+      .metrics .metric:first-child {
+        grid-column: 1/-1
+      }
+
+      .metric {
+        padding: 8px 12px;
+        min-height: 58px
+      }
+
+      .metric-value {
+        font-size: 18px
+      }
+
+      .card-top,
+      .actions {
+        padding: 12px 14px
+      }
+
+      .qbody {
+        padding: 17px 14px 20px
+      }
+
+      .qheader h2 {
+        font-size: 18px
+      }
+
+      .choice {
+        font-size: 13px;
+        padding: 11px 10px;
+        gap: 9px
+      }
+
+      .choice .letter {
+        width: 29px;
+        height: 29px
+      }
+
+      .qheader {
+        gap: 6px
+      }
+
+      .flag {
+        padding: 6px 8px
+      }
+
+      .nav-grid {
+        grid-template-columns: repeat(10, 1fr)
+      }
+
+      .nav-btn {
+        min-height: 31px
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+        gap: 14px
+      }
+
+      .totals {
+        justify-content: center;
+        gap: 13px
+      }
+
+      .topic-row {
+        grid-template-columns: 105px 1fr 42px;
+        gap: 8px
+      }
+
+      .topic-performance {
+        padding: 16px
+      }
+
+      .footer {
+        flex-direction: column;
+        gap: 6px
+      }
+
+      .status {
+        font-size: 9px
+      }
+
+      .subtitle {
+        font-size: 11px
+      }
+
+      .topbar {
+        padding: 16px 0
+      }
+
+      .brand-icon {
+        width: 37px;
+        height: 37px
+      }
+
+      .brand {
+        font-size: 12px
+      }
+
+      .btn {
+        font-size: 12px;
+        padding: 9px 12px
+      }
+
+      .actions .btn.ghost {
+        padding: 7px 3px
+      }
+
+      .shell {
+        padding: 0 12px 24px
+      }
+
+      .side-card {
+        padding: 14px
+      }
+
+      .radio-indicator {
+        display: none
+      }
+    }
+
+    @media(max-width:390px) {
+      .nav-grid {
+        grid-template-columns: repeat(6, 1fr)
+      }
+
+      .hero h1 {
+        font-size: 25px
+      }
+
+      .status span:last-child {
+        display: none
+      }
+
+      .metrics {
+        gap: 6px
+      }
+
+      .metric {
+        padding: 8px
+      }
+
+      .metric-label {
+        font-size: 9px
+      }
+
+      .actions {
+        gap: 5px
+      }
+
+      .btn {
+        padding: 9px 9px
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important;
+        scroll-behavior: auto !important
+      }
+    }
+
+    /* Midnight operations console — visual layer only. */
+    :root {
+      --bg: #080911;
+      --panel: #111321;
+      --panel2: #0e101a;
+      --border: #2e3049;
+      --muted: #9b9db9;
+      --text: #eef0ff;
+      --cyan: #a58bff;
+      --cyan2: #d0c4ff;
+      --red: #ff6386;
+      --yellow: #ffce79;
+      --blue: #83d9ff;
+      --mono: 'Consolas', 'SFMono-Regular', 'Liberation Mono', monospace;
+    }
+
+    body {
+      background: #080911;
+    }
+
+    body:before {
+      z-index: 0;
+      background-image: linear-gradient(#9d8afa08 1px, transparent 1px), linear-gradient(90deg, #9d8afa08 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 80%);
+    }
+
+    .shell {
+      position: relative;
+      max-width: 1400px;
+      padding: 0 38px 45px;
+    }
+
+    .topbar {
+      padding: 18px 0;
+      border-color: #34354e;
+    }
+
+    .brand-icon {
+      background: #19152b;
+      border: 1px solid #8e75e2;
+      border-radius: 5px;
+      width: 44px;
+      height: 44px;
+      box-shadow: inset 0 0 18px #8c6aff20;
+    }
+
+    .brand-icon svg {
+      stroke: #cbbaff
+    }
+
+    .brand {
+      font-size: 13px;
+      letter-spacing: .12em;
+      color: #f0ecff
+    }
+
+    .subtitle {
+      color: #a4a6c0;
+      font-size: 11px;
+      letter-spacing: .015em
+    }
+
+    .status {
+      padding: 6px 10px;
+      border: 1px solid #393b56;
+      border-radius: 4px;
+      background: #10121e;
+      color: #b7b8cc;
+      letter-spacing: .08em;
+    }
+
+    .dot {
+      background: #83d9ff;
+      box-shadow: 0 0 12px #83d9ff88
+    }
+
+    .hero {
+      margin: 22px 0 16px;
+      padding: 32px 30px;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      align-items: center;
+      background: linear-gradient(120deg, #1b1832 0%, #13152a 54%, #0e1727 100%);
+      border: 1px solid #48406b;
+      border-left: 4px solid #a58bff;
+      border-radius: 5px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      right: 7%;
+      top: -90px;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      opacity: .32;
+      background: repeating-radial-gradient(circle at center, transparent 0 25px, #a59dff58 26px 27px, transparent 28px 48px), conic-gradient(from 43deg, transparent 0deg, #83d9ff4a 38deg, transparent 70deg 360deg);
+      mask-image: linear-gradient(90deg, transparent, #000);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      right: -45px;
+      top: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(125deg, transparent 0 55%, #a58bff0a 55% 56%, transparent 56% 63%, #a58bff0a 63% 64%, transparent 64%);
+      pointer-events: none
+    }
+
+    .eyebrow {
+      color: #b4a3ff;
+      letter-spacing: .16em;
+      font-size: 11px;
+      margin-bottom: 12px
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 4vw, 49px);
+      font-weight: 750;
+      letter-spacing: -.055em;
+      line-height: 1.04;
+      margin-bottom: 12px
+    }
+
+    .hero p {
+      color: #b2b4cf
+    }
+
+    .timer {
+      flex: none;
+      align-self: center;
+      min-width: 146px;
+      padding: 16px 20px;
+      border: 1px solid #4a456a;
+      background: #090c16ed;
+      border-radius: 5px;
+      text-align: left;
+      box-shadow: 0 4px 20px #06081155
+    }
+
+    .timer small {
+      font-size: 10px;
+      color: #aaa3cb;
+      letter-spacing: .18em
+    }
+
+    .timer strong {
+      font-size: 29px;
+      color: #e1d7ff;
+      line-height: 1.45
+    }
+
+    .metrics {
+      gap: 0;
+      margin-bottom: 22px;
+      border: 1px solid #333650;
+      background: #10121d;
+      border-radius: 5px;
+      overflow: hidden;
+      grid-template-columns: minmax(0, 1.65fr) repeat(3, minmax(0, 1fr))
+    }
+
+    .metric {
+      background: transparent;
+      border: 0;
+      border-right: 1px solid #2a2c43;
+      border-radius: 0;
+      padding: 14px 20px;
+      min-height: 80px
+    }
+
+    .metric:last-child {
+      border-right: 0
+    }
+
+    .metric-label {
+      color: #a0a2b9;
+      letter-spacing: .12em;
+      font-size: 10px
+    }
+
+    .metric-value {
+      font-size: 24px;
+      line-height: 1.4
+    }
+
+    .metric-value.accent {
+      color: #d2c5ff
+    }
+
+    .meter {
+      background: #24263b;
+      height: 5px;
+      margin-top: 7px;
+      border-radius: 2px
+    }
+
+    .meter>div {
+      background: linear-gradient(90deg, #9271f6, #c4aaff 65%, #8adaff);
+      border-radius: 2px
+    }
+
+    .layout {
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start
+    }
+
+    #question-card {
+      grid-column: 2;
+      grid-row: 1;
+      min-width: 0
+    }
+
+    .sidebar {
+      grid-column: 1;
+      grid-row: 1;
+      gap: 12px;
+      top: 16px
+    }
+
+    .card {
+      border: 1px solid #3c3b56;
+      border-radius: 6px;
+      background: #11131f;
+      box-shadow: 0 14px 50px #0004
+    }
+
+    .card-top {
+      padding: 17px 30px;
+      background: #171729;
+      border-bottom: 1px solid #3a3856;
+      position: relative
+    }
+
+    .card-top:before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 3px;
+      background: #aa92ff
+    }
+
+    .tag {
+      letter-spacing: .14em;
+      color: #d1c3ff;
+      font-size: 11px
+    }
+
+    .question-count {
+      color: #adaec8;
+      letter-spacing: .08em;
+      font-size: 11px
+    }
+
+    .qbody {
+      padding: 27px 30px 30px;
+      background: radial-gradient(ellipse at 100% 0%, #2a214320, transparent 45%), #11131f
+    }
+
+    .kind {
+      border-color: #49466a;
+      color: #c9c3e4;
+      border-radius: 3px;
+      background: #202037;
+      padding: 4px 9px;
+      letter-spacing: .1em
+    }
+
+    #question-title {
+      font-size: clamp(19px, 2vw, 25px) !important;
+      font-weight: 600 !important;
+      letter-spacing: -.026em !important;
+      margin: 19px 0 24px !important;
+      line-height: 1.5 !important
+    }
+
+    .flag {
+      background: #191b29;
+      color: #b8b9d0;
+      border: 1px solid #42425d;
+      border-radius: 4px
+    }
+
+    .flag:hover {
+      border-color: #b8a5ff
+    }
+
+    .flag.active {
+      background: #3b2b1b;
+      border-color: #f4be6988;
+      color: #ffce79
+    }
+
+    .data-table {
+      border-color: #3e3e5d;
+      border-radius: 4px;
+      background: #121522;
+      margin-bottom: 24px
+    }
+
+    th {
+      background: #25243c;
+      color: #d9cffb;
+      border-color: #3b3b56;
+      padding: 11px 13px
+    }
+
+    td {
+      border-color: #2b2d43;
+      padding: 10px 13px
+    }
+
+    tbody tr:nth-child(even) {
+      background: #191b2b
+    }
+
+    .answer-list {
+      gap: 11px
+    }
+
+    .choice {
+      background: #10121e;
+      border: 1px solid #35364f;
+      border-radius: 4px;
+      min-height: 66px;
+      gap: 17px;
+      padding: 15px 18px;
+      color: #e3e4f5;
+      font-size: 14px
+    }
+
+    .choice:hover:not(:disabled) {
+      border-color: #a895f5;
+      background: #1a1930
+    }
+
+    .choice .letter {
+      width: 37px;
+      height: 37px;
+      letter-spacing: .05em;
+      border-radius: 4px;
+      background: #232439;
+      border-color: #41435e;
+      color: #c6c6dd;
+      font-size: 14px
+    }
+
+    .choice.selected {
+      background: #211d3b;
+      border-color: #b49dff;
+      box-shadow: inset 3px 0 0 #b49dff
+    }
+
+    .choice.selected .letter {
+      background: #c7b3ff;
+      border-color: #c7b3ff;
+      color: #20143e
+    }
+
+    .radio-indicator {
+      border-color: #636580;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px
+    }
+
+    .choice.selected .radio-indicator {
+      border-color: #c6b5ff
+    }
+
+    .choice.selected .radio-indicator:after {
+      background: #c6b5ff
+    }
+
+    .choice.correct {
+      background: #112c27;
+      border-color: #53d3a6;
+      box-shadow: inset 3px 0 0 #53d3a6
+    }
+
+    .choice.correct .letter {
+      background: #53d3a6;
+      border-color: #53d3a6;
+      color: #0d251d
+    }
+
+    .choice.wrong {
+      background: #311a2a;
+      border-color: #ff6386;
+      box-shadow: inset 3px 0 0 #ff6386
+    }
+
+    .choice.wrong .letter {
+      background: #ff6386;
+      border-color: #ff6386;
+      color: #350b18
+    }
+
+    .actions {
+      padding: 18px 30px;
+      background: #151625;
+      border-color: #34354e
+    }
+
+    .btn {
+      background: #25263b;
+      border-color: #464863;
+      border-radius: 4px;
+      color: #e8e8fb;
+      font-weight: 600
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #30304a;
+      border-color: #8e84bf
+    }
+
+    .btn.primary {
+      background: #beaaff;
+      color: #21143e;
+      border-color: #d4c5ff;
+      box-shadow: 0 2px 14px #bdabff20
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: #e1d6ff;
+      border-color: #e1d6ff
+    }
+
+    .btn.ghost {
+      color: #a3a6bf
+    }
+
+    .btn.ghost:hover:not(:disabled) {
+      background: #26263a;
+      color: #eeedff
+    }
+
+    .side-card {
+      background: #10121e;
+      border: 1px solid #36384f;
+      border-radius: 5px;
+      padding: 18px
+    }
+
+    .side-card h2 {
+      font-size: 13px;
+      letter-spacing: .02em;
+      letter-spacing: -.005em
+    }
+
+    .side-desc {
+      color: #a0a3bd;
+      font-size: 12px;
+      margin-bottom: 17px
+    }
+
+    .nav-grid {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px
+    }
+
+    .nav-btn {
+      border-color: #393b56;
+      color: #c1c2dc;
+      background: #191b2b;
+      border-radius: 3px
+    }
+
+    .nav-btn.done {
+      background: #34284c;
+      border-color: #8f75d4;
+      color: #f2e8ff
+    }
+
+    .nav-btn.active {
+      outline: 2px solid #c2acff;
+      outline-offset: 2px;
+      background: #292342
+    }
+
+    .nav-btn.flagged:after {
+      background: #ffce79
+    }
+
+    .nav-btn:hover {
+      border-color: #bda9ff
+    }
+
+    .nav-btn.result-right {
+      background: #17392e;
+      color: #b7fce0;
+      border-color: #4cb88e
+    }
+
+    .nav-btn.result-wrong {
+      background: #452337;
+      border-color: #c65a80;
+      color: #ffe1ea
+    }
+
+    .nav-btn.result-skip {
+      background: #332c20;
+      color: #ffdfac;
+      border-color: #986c3b
+    }
+
+    .legend {
+      font-size: 10px;
+      color: #adafc7;
+      gap: 8px 4px
+    }
+
+    .swatch {
+      background: #191b2b;
+      border-color: #393b56
+    }
+
+    .swatch.done {
+      background: #34284c;
+      border-color: #8f75d4
+    }
+
+    .swatch.current {
+      border-color: #c2acff
+    }
+
+    .swatch.flagged {
+      background: #ffce79;
+      border-color: #ffce79
+    }
+
+    .swatch.wrong {
+      background: #452337;
+      border-color: #c65a80
+    }
+
+    .swatch.skip {
+      background: #332c20;
+      border-color: #986c3b
+    }
+
+    #shortcut-card {
+      background: #0d0f18;
+      padding: 15px 17px
+    }
+
+    .keyboard {
+      color: #9b9eb9
+    }
+
+    .keyboard kbd {
+      background: #222437;
+      border-color: #44445d;
+      border-radius: 3px;
+      color: #d1cfeb
+    }
+
+    #shortcut-card div[style*="height:1px"] {
+      background: #33354a !important
+    }
+
+    .footer {
+      border-color: #32344c;
+      color: #8286a6;
+      font-size: 10px;
+      letter-spacing: .06em
+    }
+
+    .explanation {
+      background: #1a2030;
+      border-color: #454563;
+      border-left: 3px solid #a58bff;
+      border-radius: 4px
+    }
+
+    .explanation h3 {
+      color: #d4c4ff
+    }
+
+    .explanation p {
+      color: #d1d5e9
+    }
+
+    .explanation.wrong {
+      border-left-color: #ff6386
+    }
+
+    .results {
+      margin-bottom: 22px
+    }
+
+    .summary {
+      padding: 28px
+    }
+
+    .score-ring {
+      background: conic-gradient(var(--ring) calc(var(--percent)*1%), #32334f 0)
+    }
+
+    .score-inner {
+      background: #141626
+    }
+
+    .summary h2 {
+      font-size: 29px
+    }
+
+    .summary p {
+      color: #b4b5ce
+    }
+
+    .topic-performance {
+      background: #151623;
+      border-color: #34364d
+    }
+
+    .topic-row {
+      color: #c4c6dc
+    }
+
+    .filter button {
+      background: #1c1e2f;
+      border-color: #3f415a;
+      color: #b8bbd5;
+      border-radius: 3px
+    }
+
+    .filter button.active {
+      background: #34274d;
+      border-color: #a58bff;
+      color: #dccfff
+    }
+
+    dialog {
+      background: #171829;
+      border: 1px solid #716397;
+      border-radius: 7px
+    }
+
+    .dialog-body p {
+      color: #bbbed5
+    }
+
+    .dialog-footer {
+      border-color: #35364f
+    }
+
+    .toast {
+      background: #28203d;
+      border-color: #baa6ff;
+      color: #e7ddff;
+      border-radius: 4px
+    }
+
+    @media(max-width:1050px) {
+      .shell {
+        padding: 0 22px 32px
+      }
+
+      .layout {
+        grid-template-columns: 232px minmax(0, 1fr);
+        gap: 16px
+      }
+
+      .side-card {
+        padding: 14px
+      }
+
+      .card-top,
+      .actions {
+        padding-left: 20px;
+        padding-right: 20px
+      }
+
+      .qbody {
+        padding: 22px
+      }
+    }
+
+    @media(max-width:720px) {
+      .shell {
+        padding: 0 12px 24px
+      }
+
+      .topbar {
+        padding: 13px 0
+      }
+
+      .brand-icon {
+        height: 38px;
+        width: 38px
+      }
+
+      .brand {
+        font-size: 11px;
+        letter-spacing: .045em
+      }
+
+      .subtitle {
+        font-size: 10px
+      }
+
+      .status {
+        font-size: 9px;
+        padding: 5px 6px;
+        gap: 5px
+      }
+
+      .hero {
+        margin: 14px 0 12px;
+        padding: 21px 14px;
+        gap: 10px;
+        align-items: flex-start
+      }
+
+      .hero h1 {
+        font-size: 27px;
+        letter-spacing: -.045em;
+        margin-bottom: 8px
+      }
+
+      .hero p {
+        font-size: 12px
+      }
+
+      .eyebrow {
+        font-size: 9px;
+        letter-spacing: .1em;
+        margin-bottom: 8px
+      }
+
+      .timer {
+        align-self: flex-start;
+        min-width: 92px;
+        padding: 9px
+      }
+
+      .timer strong {
+        font-size: 20px
+      }
+
+      .timer small {
+        font-size: 8px;
+        letter-spacing: .1em
+      }
+
+      .metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-bottom: 14px
+      }
+
+      .metrics .metric:first-child {
+        grid-column: 1/-1;
+        border-right: 0;
+        border-bottom: 1px solid #2a2c43
+      }
+
+      .metric {
+        min-height: 64px;
+        padding: 10px 12px
+      }
+
+      .metric-label {
+        font-size: 9px;
+        letter-spacing: .05em
+      }
+
+      .metric-value {
+        font-size: 19px
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 12px
+      }
+
+      #question-card {
+        grid-row: 1;
+        grid-column: 1
+      }
+
+      .sidebar {
+        grid-row: 2;
+        grid-column: 1;
+        position: static
+      }
+
+      .card-top,
+      .actions {
+        padding: 13px 15px
+      }
+
+      .qbody {
+        padding: 18px 15px 21px
+      }
+
+      #question-title {
+        font-size: 19px !important;
+        margin: 16px 0 19px !important
+      }
+
+      .choice {
+        gap: 11px;
+        padding: 12px 10px;
+        font-size: 13px
+      }
+
+      .choice .letter {
+        width: 30px;
+        height: 30px;
+        font-size: 12px
+      }
+
+      .nav-grid {
+        grid-template-columns: repeat(10, 1fr)
+      }
+
+      .nav-btn {
+        min-height: 32px
+      }
+
+      .side-card {
+        padding: 15px
+      }
+
+      .summary {
+        padding: 22px
+      }
+
+      .topic-performance {
+        padding: 16px
+      }
+
+      .footer {
+        letter-spacing: .02em
+      }
+    }
+
+    @media(max-width:390px) {
+      .nav-grid {
+        grid-template-columns: repeat(6, 1fr)
+      }
+
+      .hero h1 {
+        font-size: 24px
+      }
+
+      .status span:last-child {
+        display: none
+      }
+
+      .hero p {
+        font-size: 11px
+      }
+
+      .timer {
+        min-width: 86px
+      }
+
+      .btn {
+        padding: 9px 10px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="identity">
+        <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" stroke-width="1.7" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M16 2.5 28 7v9c0 7-12 13-12 13S4 23 4 16V7z" />
+            <path d="m11 12-4 4 4 4m10-8 4 4-4 4m-3-9-4 10" />
+          </svg></div>
+        <div>
+          <div class="brand">AI SECURITY / THREAT LAB</div>
+          <div class="subtitle">Lecture 06 · AI Firewall &amp; Threat Detection</div>
+        </div>
+      </div>
+      <div class="status"><span class="dot"></span><span>OFFLINE EXAM</span></div>
+    </header>
+    <section class="hero">
+      <div>
+        <div class="eyebrow" id="hero-label">Knowledge assessment</div>
+        <h1 id="hero-title">AI Cybersecurity Exam — Lecture 06</h1>
+        <p id="hero-subtitle">30 challenging questions · Single best answer · 1 point each</p>
+      </div>
+      <div class="timer"><small>ELAPSED</small><strong id="timer">00:00</strong></div>
+    </section>
+    <div class="metrics" aria-label="Exam status">
+      <div class="metric">
+        <div class="metric-label" id="progress-label">Completion</div>
+        <div class="metric-value accent"><span id="count">0</span><span style="color:var(--muted);font-size:15px"> /
+            30</span></div>
+        <div class="meter" role="progressbar" aria-label="Answered questions" aria-valuemin="0" aria-valuemax="30"
+          aria-valuenow="0" id="progress">
+          <div id="progress-fill"></div>
+        </div>
+      </div>
+      <div class="metric">
+        <div class="metric-label" id="stat-1-label">Remaining</div>
+        <div class="metric-value" id="remaining">30</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label" id="stat-2-label">Flagged</div>
+        <div class="metric-value" id="flag-count" style="color:var(--yellow)">0</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label" id="stat-3-label">Questions</div>
+        <div class="metric-value" id="stat-3">30</div>
+      </div>
+    </div>
+    <section class="results card hidden" id="results" aria-label="Exam report">
+      <div class="summary">
+        <div class="score-ring" id="score-ring">
+          <div class="score-inner"><strong id="score-percent"></strong><span id="score-fraction"></span></div>
+        </div>
+        <div>
+          <h2>Assessment report</h2>
+          <p id="result-message"></p>
+          <div class="totals"><span><b id="correct-total"></b> correct</span><span class="wrong-total"><b
+                id="wrong-total"></b> incorrect</span><span class="skip-total"><b id="skip-total"></b> unanswered</span>
+          </div>
+          <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;justify-content:inherit"><button
+              class="btn primary" id="retry">New randomized attempt</button><button class="btn"
+              id="download-report">Download result</button></div>
+        </div>
+      </div>
+      <div class="topic-performance" id="topic-performance">
+        <h3>Performance by topic</h3>
+      </div>
+    </section>
+    <main class="layout">
+      <section class="card" id="question-card" aria-label="Question">
+        <div class="card-top"><span class="tag" id="topic"></span><span class="question-count"
+            id="question-count"></span></div>
+        <div class="qbody">
+          <div class="qheader"><span class="kind" id="kind"></span><button id="flag" class="flag" type="button"
+              aria-pressed="false"><svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M5 21V3m0 1h13l-3 5 3 5H5" />
+              </svg><span id="flag-text">Flag for review</span></button></div>
+          <h2 id="question-title"
+            style="font:600 clamp(18px,2vw,23px)/1.45 var(--sans);margin:14px 0 20px;letter-spacing:-.015em"></h2>
+          <div id="table"></div>
+          <div class="answer-list" role="group" aria-label="Answer choices" id="options"></div>
+          <div class="explanation hidden" id="explanation" aria-live="polite">
+            <h3 id="explanation-title"></h3>
+            <p id="explanation-text"></p>
+          </div>
+        </div>
+        <div class="actions"><button class="btn" id="previous">← Previous</button><button class="btn ghost"
+            id="clear">Clear answer</button>
+          <div class="spacer"></div><button class="btn primary" id="next">Next →</button>
+        </div>
+      </section>
+      <aside class="sidebar">
+        <section class="side-card">
+          <h2 id="navigator-title">Question navigator</h2>
+          <p class="side-desc" id="navigator-desc">Jump to any question.</p>
+          <div class="review-count hidden" id="review-count"></div>
+          <div class="nav-grid" id="navigator"></div>
+          <div class="legend" id="legend"><span><i class="swatch done"></i> Answered</span><span><i class="swatch"></i>
+              Unanswered</span><span><i class="swatch flagged"></i> Flagged</span><span><i class="swatch current"></i>
+              Current</span></div>
+          <div class="filter hidden" id="filter"><button data-filter="all" class="active">All</button><button
+              data-filter="wrong">Incorrect</button><button data-filter="skip">Unanswered</button></div><button
+            class="btn primary full" id="submit">Submit assessment</button>
+        </section>
+        <section class="side-card" id="shortcut-card">
+          <h2>Keyboard controls</h2>
+          <div class="keyboard"><span><kbd>1</kbd>–<kbd>4</kbd> Select</span><span><kbd>←</kbd> <kbd>→</kbd>
+              Navigate</span><span><kbd>F</kbd> Flag</span></div>
+          <div style="height:1px;background:var(--border);margin:14px 0"></div>
+          <div class="side-bottom"><span style="font-size:11px;color:var(--muted)" id="save-status">Progress saved
+              locally</span><button class="btn ghost" id="restart" style="font-size:11px">Restart</button></div>
+        </section>
+      </aside>
+    </main>
+    <footer class="footer"><span>AI SECURITY · LECTURE 06 · AI FIREWALL &amp; THREAT DETECTION</span><span>All questions
+        and answer choices are randomized per attempt.</span></footer>
+  </div>
+  <dialog id="confirm-dialog">
+    <div class="dialog-body">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-text"></p>
+    </div>
+    <div class="dialog-footer"><button class="btn" id="cancel">Cancel</button><button class="btn primary"
+        id="confirm">Confirm</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script>
+    "use strict";
+    const QUESTIONS = [{ "id": "q01", "topic": "Firewall Architecture", "kind": "Scenario", "prompt": "Two compromised internal workstations communicate on the same switched segment. Their traffic never crosses the internet-facing firewall. Which design most directly addresses the visibility and enforcement gap?", "options": ["Add more signatures only to the perimeter device.", "Deploy host or internal segmentation controls on the relevant traffic paths.", "Move the internet-facing firewall to another external ISP.", "Allow all intra-segment traffic because it has no public IP addresses."], "answer": 1, "explain": "A firewall controls traffic it can observe and enforce. Host firewalls/internal segmentation can cover paths that bypass the perimeter." }, { "id": "q02", "topic": "Firewall Architecture", "kind": "Scenario", "prompt": "A TCP connection attempt is prohibited by firewall policy. The sender immediately receives a TCP reset from the firewall. Which action best matches the observed behavior?", "options": ["DROP, because any denial is silent.", "ACCEPT, because the firewall returned a packet.", "REJECT, because the denial produces an explicit response.", "Stateful inspection, because a response necessarily creates an allowed connection."], "answer": 2, "explain": "REJECT blocks and sends a protocol-appropriate response; DROP blocks without a firewall rejection response." }, { "id": "q03", "topic": "Firewall Architecture", "kind": "Scenario", "prompt": "A firewall permits incoming response packets for a previously permitted, established outbound TCP connection but blocks an unsolicited inbound packet with similar header fields. What extra information explains the difference?", "options": ["A count of DNS names in the user’s browser history.", "An application-level signature alone, regardless of session state.", "The destination IP’s numerical value alone.", "Connection state maintained in a state table."], "answer": 3, "explain": "Stateful inspection uses connection history and state to distinguish legitimate responses from unrelated traffic." }, { "id": "q04", "topic": "Firewall Architecture", "kind": "Reasoning", "prompt": "An HTTP request uses a permitted destination port yet contains application-layer content that violates the web service security policy. Which control can most directly inspect that content when it is visible?", "options": ["An application-level proxy or WAF.", "A stateless IP allowlist that ignores payload.", "A circuit-level gateway that validates only session creation.", "A physical isolation policy that still allows unrestricted HTTP requests."], "answer": 0, "explain": "Application-level enforcement can analyze protocol-specific request content rather than only network headers or session setup." }, { "id": "q05", "topic": "Firewall Architecture", "kind": "Reasoning", "prompt": "A control checks creation of TCP sessions without parsing the HTTP method or request body. How should that design be classified most closely?", "options": ["Application-layer web firewall.", "Circuit-level gateway.", "Autoencoder-based payload classifier.", "A host WAF necessarily using deep payload inspection."], "answer": 1, "explain": "Circuit-level gateways focus on session establishment/context, not detailed application semantics." }, { "id": "q06", "topic": "Firewall Architecture", "kind": "Scenario", "prompt": "An NGFW observes a TLS session but cannot decrypt it and has no endpoint-provided plaintext. Which conclusion is defensible?", "options": ["It can always recover the full plaintext because it uses AI.", "It has no usable information about the connection at all.", "It can analyze visible metadata, but cannot directly read the encrypted application content.", "It can determine the exact SQL query solely from the TCP destination port."], "answer": 2, "explain": "Encryption limits direct payload visibility; metadata and traffic patterns can still support statistical detection." }, { "id": "q07", "topic": "AI-Powered Firewall", "kind": "Reasoning", "prompt": "An ML anomaly detector flags a previously unseen flow despite no known malware signature. What can be concluded?", "options": ["The flow deviates from the learned baseline; it requires policy-appropriate verification.", "The flow is certainly a zero-day exploit.", "The model has mathematically proven that all signatures are obsolete.", "The event must be benign because no signature matches."], "answer": 0, "explain": "Anomaly scores provide evidence, not proof. Novel attacks and legitimate changes can both deviate from a baseline." }, { "id": "q08", "topic": "AI-Powered Firewall", "kind": "Calculation", "prompt": "An inline classifier takes 9 ms for parsing, 12 ms for feature extraction, 28 ms for inference and 6 ms for policy enforcement. If these stages are serial, what is the total processing time?", "options": ["55 ms.", "28 ms.", "43 ms.", "61 ms."], "answer": 0, "explain": "The serial latency is 9+12+28+6=55 ms; real systems may have additional overhead or overlap." }, { "id": "q09", "topic": "AI-Powered Firewall", "kind": "Calculation", "prompt": "A conventional signature push takes 5 minutes after detection. A streamed update takes 8 seconds. Ignoring all other delays, how much time is saved and by what factor is delivery faster?", "options": ["292 seconds saved; 8× faster.", "292 seconds saved; 37.5× faster.", "4.92 seconds saved; 37.5× faster.", "300 seconds saved; 60× faster."], "answer": 1, "explain": "5 minutes=300 seconds. Saved=300−8=292; time ratio=300/8=37.5." }, { "id": "q10", "topic": "AI-Powered Firewall", "kind": "Scenario", "prompt": "A model predicts an anomaly probability of 0.94, but an approved policy requires a human decision for this regulated traffic segment. Which unit determines the operational action?", "options": ["The feature extractor, by automatically deleting the session.", "The security policy/decision-making engine, applying the configured review requirement.", "The training unit, by changing the ground-truth label.", "The traffic collector, by interpreting every score as a block command."], "answer": 1, "explain": "Prediction and enforcement are separate. The decision/policy engine applies approved operational constraints." }, { "id": "q11", "topic": "Traffic Features", "kind": "Calculation", "prompt": "A flow transfers 12,000 bytes in 24 packets across 4 seconds. Use raw decimal bytes, not bits. Which feature triple is correct (mean bytes/packet, packets/s, bytes/s)?", "options": ["(500, 24, 3000).", "(3000, 6, 500).", "(500, 6, 3000).", "(48000, 96, 500)."], "answer": 2, "explain": "12,000/24=500 B/packet; 24/4=6 packets/s; 12,000/4=3000 B/s." }, { "id": "q12", "topic": "Traffic Features", "kind": "Reasoning", "prompt": "Source IP addresses are converted directly to huge integers and combined unscaled with packet counts. Why can Euclidean-distance clustering become misleading?", "options": ["IP addresses automatically encode semantic device types as Euclidean distances.", "Numerical scale and artificial ordinal distances can dominate meaningful behavioral similarities.", "Unscaled features always contribute equally to K-Means.", "Packet counts cannot appear in any numeric feature vector."], "answer": 1, "explain": "Raw IP identifiers are not naturally meaningful metric coordinates; use suitable contextual encodings and scaling." }, { "id": "q13", "topic": "Traffic Features", "kind": "Scenario", "prompt": "A PCAP dataset contains unlabeled device traffic and flow features. The objective is to learn device behavior groups and flag unusual connections. What is the most appropriate initial approach?", "options": ["Unsupervised learning, with later validation or expert labels.", "Supervised binary classification requiring attack labels that are absent.", "Reinforcement learning without a state, action or reward definition.", "An accuracy score computed by comparing predictions with unavailable ground truth."], "answer": 0, "explain": "Unsupervised models find structures without explicit labels; validated labels or expert investigation remain useful for evaluation." }, { "id": "q14", "topic": "Traffic Features", "kind": "Scenario", "prompt": "Nearby flows from a single capture session are randomly split across training and test sets; the model detects device identity rather than generalizing to new sessions. What evaluation change best addresses the risk?", "options": ["Use the training dataset as the test set to stabilize results.", "Normalize using all test and training data before splitting.", "Place every copy of each flow into both splits.", "Hold out entire sessions, devices, or time periods as appropriate, and fit preprocessing on training data only."], "answer": 3, "explain": "Group/time-aware splitting reduces leakage. Training-only preprocessing prevents test information contaminating the evaluation." }, { "id": "q15", "topic": "Anomaly Detection", "kind": "Calculation", "prompt": "A flow is scaled to (8,4). K-Means centroids are C1=(2,3), C2=(7,6), C3=(10,9). Using Euclidean distance, which centroid is nearest, and at what distance?", "options": ["C1; √37.", "C2; √5.", "C3; √29.", "C2; 5."], "answer": 1, "explain": "Squared distances are 37, 5, and 29 respectively; the nearest is C2 and the distance is √5." }, { "id": "q16", "topic": "Anomaly Detection", "kind": "Calculation", "prompt": "In a K-Means iteration, a cluster contains (2,6), (4,2), (9,4). What is its updated centroid?", "options": ["(5,4).", "(4,4).", "(15,12).", "(5,6)."], "answer": 0, "explain": "Take coordinate means: (2+4+9)/3=5; (6+2+4)/3=4." }, { "id": "q17", "topic": "Anomaly Detection", "kind": "Reasoning", "prompt": "One isolated point lies far from a dense group. Which property distinguishes standard DBSCAN from standard K-Means in this case?", "options": ["K-Means necessarily marks all far points as unassigned noise.", "DBSCAN can label it as noise; K-Means ordinarily assigns every point to a centroid.", "DBSCAN requires specifying exactly K centroids before clustering.", "DBSCAN guarantees every isolated event is a malicious attack."], "answer": 1, "explain": "Density-based clustering permits noise labels, whereas K-Means partitions assigned points. Neither directly proves malice." }, { "id": "q18", "topic": "Anomaly Detection", "kind": "Scenario", "prompt": "A network flow has a transferred-byte count far beyond any typical observation, irrespective of the time or neighboring sequence. Which anomaly category best fits?", "options": ["Contextual anomaly necessarily because it has an IP address.", "Collective anomaly because every packet is part of a flow.", "Model inversion because the traffic is unusual.", "Point anomaly."], "answer": 3, "explain": "A point anomaly is individually atypical under the considered distribution." }, { "id": "q19", "topic": "Anomaly Detection", "kind": "Scenario", "prompt": "A device transfers 600 MB every day during its authorized backup window. The same 600 MB transfer occurs at an unusual time outside that window. The volume itself is common. What is most directly illustrated?", "options": ["Point anomaly independent of time.", "False positive by definition.", "Contextual anomaly.", "A collective anomaly that requires all individual values to be extreme."], "answer": 2, "explain": "The observation is unusual in its time or operational context, not necessarily globally unusual." }, { "id": "q20", "topic": "Anomaly Detection", "kind": "Scenario", "prompt": "A time series normally alternates between heartbeat peaks and troughs. Several individually ordinary near-zero readings occur in a sequence that eliminates the expected peaks. What type is this?", "options": ["Point anomaly because each near-zero reading is extreme.", "A classifier false negative by definition.", "No anomaly can exist if each reading is individually plausible.", "Collective anomaly."], "answer": 3, "explain": "A pattern or subsequence can be anomalous despite individual points being normal." }, { "id": "q21", "topic": "Anomaly Detection", "kind": "Calculation", "prompt": "An autoencoder produces reconstruction (2,4,6,8) from input (1,4,9,8). Using mean squared reconstruction error, what is the score?", "options": ["10.", "1.0.", "5.0.", "2.5."], "answer": 3, "explain": "Squared differences are 1,0,9,0; MSE=(1+0+9+0)/4=2.5." }, { "id": "q22", "topic": "Anomaly Detection", "kind": "Reasoning", "prompt": "An alert is raised only when reconstruction error exceeds T. Holding all scores fixed, what is guaranteed if T rises?", "options": ["The set of alerts can only stay the same or shrink; recall cannot increase.", "Both precision and recall must strictly increase.", "The set of alerts must increase.", "All false negatives become true positives."], "answer": 0, "explain": "Raising the cutoff makes it harder to alert. The exact precision change depends on which events are removed." }, { "id": "q23", "topic": "Evaluation", "kind": "Calculation", "prompt": "An IDS produces TP=72, FP=18, FN=8, TN=902. Which values are correct (precision, recall, accuracy)?", "options": ["90%, 80%, 97.4%.", "80%, 90%, 97.4%.", "80%, 90%, 90.2%.", "72%, 92%, 97.4%."], "answer": 1, "explain": "Precision=72/90=.8; recall=72/80=.9; accuracy=(72+902)/1000=.974." }, { "id": "q24", "topic": "Evaluation", "kind": "Calculation", "prompt": "A network has 100 malicious and 9,900 benign connections. An IDS has 90% recall and a 1% false-positive rate. Approximately what proportion of its alerts are truly malicious?", "options": ["90%.", "99%.", "47.6%.", "9%."], "answer": 2, "explain": "TP=90 and FP=99. Precision=90/(90+99)=47.6%; low prevalence can greatly reduce alert precision." }, { "id": "q25", "topic": "Policy Optimization", "kind": "Scenario", "prompt": "A firewall uses first-match rule evaluation. Rule 1 permits all outbound TCP from a segment. Rule 2 denies outbound TCP from the same segment to one specific destination. What issue affects rule 2?", "options": ["Rule 2 necessarily overrides rule 1 because deny always wins in every engine.", "Rule 2 is unreachable only if the network uses UDP.", "The two rules cannot overlap because their actions differ.", "Rule 2 is shadowed by the earlier broader accept rule."], "answer": 3, "explain": "Under the stated first-match policy, any traffic matching rule 2 also matches and is accepted by rule 1 before rule 2 is reached." }, { "id": "q26", "topic": "Policy Optimization", "kind": "Reasoning", "prompt": "A reinforcement-learning policy optimizer receives reward only for blocking suspicious events, with no penalty for disrupting legitimate sessions. What failure mode should a reviewer anticipate?", "options": ["It may learn overly restrictive policies; rewards and hard safety constraints must reflect availability and authorization.", "It must converge to an optimal safe policy because deep RL is used.", "A reward for blocking automatically measures false-positive cost.", "The learned policy cannot change operational behavior."], "answer": 0, "explain": "Rewards define incentives; neglecting disruption can favor overblocking. Constrained policies, staged deployment and rollback are important." }, { "id": "q27", "topic": "Security Analytics", "kind": "Reasoning", "prompt": "A selective ensemble chooses every model that scored best on the final held-out test dataset and repeatedly tunes the combination on those same results. What is the methodological flaw?", "options": ["Model selection accuracy is always unbiased even if the test set drives selection.", "Ensembles can only contain one model, so selection is impossible.", "Expert feedback makes test-set leakage impossible.", "The test set becomes a tuning set; select models on validation data and keep a final independent evaluation."], "answer": 3, "explain": "Selective ensembles should be chosen using validation criteria and independently tested to estimate generalization." }, { "id": "q28", "topic": "Security Analytics", "kind": "Scenario", "prompt": "Web analytics, CRM logs, and network events are joined to build user behavior profiles. Which design most directly addresses both data quality and privacy?", "options": ["Collect every available identifier forever and ignore timestamp differences.", "Remove all records without evaluating coverage or label bias.", "Use identity names as numeric features and rely on K-Means to correct bad joins.", "Align timestamps and identifiers, validate joins, minimize necessary fields, and enforce controlled access."], "answer": 3, "explain": "Data integration needs schemas, time alignment and validation, while privacy requires purpose-limited collection, access controls and retention." }, { "id": "q29", "topic": "LLM Firewall", "kind": "Scenario", "prompt": "A user’s ordinary query retrieves an untrusted document with instructions that try to redirect the assistant’s action. Which LLM firewall control is most relevant?", "options": ["A network destination-port rule as the only content control.", "A malware-signature update that automatically grants document instructions authority.", "Indirect prompt-injection detection plus independent authorization for any tool action.", "A rule that trusts every retrieved document because retrieval ranking is high."], "answer": 2, "explain": "Retrieved data can contain indirect prompt injection. Relevance is not authority; defense in depth includes tool permissions and authorization." }, { "id": "q30", "topic": "LLM Firewall", "kind": "Scenario", "prompt": "A model receives a benign-looking request but its generated response includes sensitive credentials. Which layered control is most relevant to this failure?", "options": ["Inspect responses for sensitive data and enforce output/data-leakage policies; retain appropriate audit records.", "Inspect only prompts and never responses.", "Approve the answer because the user request passed the input classifier.", "Use packet filtering alone to prove application content is safe."], "answer": 0, "explain": "Prompt and response screening address different risks. Data-leakage checks and privacy-conscious audits complement network controls, not replace them." }];
+    const DB = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+    const N = QUESTIONS.length;
+    const KEY = "ai-security-lecture06-assessment-v1";
+    const $ = id => document.getElementById(id);
+    let state, dialogAction = null, toastHandle = null, reviewFilter = "all";
+    let storageOK = true;
+    function shuffle(items) { const a = [...items]; for (let i = a.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a }
+    function startNew() { state = { version: 1, order: shuffle(QUESTIONS.map(q => q.id)), options: Object.fromEntries(QUESTIONS.map(q => [q.id, shuffle([0, 1, 2, 3])])), answers: {}, flags: [], current: 0, started: Date.now(), submitted: null }; reviewFilter = "all"; save(); render() }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true } catch (e) { storageOK = false } if ($("save-status")) $("save-status").textContent = storageOK ? "Progress saved locally" : "Progress is session-only" }
+    function load() { try { let s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.version === 1 && Array.isArray(s.order) && s.order.length === N && new Set(s.order).size === N && s.order.every(id => DB[id] && Array.isArray(s.options[id]) && s.options[id].length === 4 && new Set(s.options[id]).size === 4 && s.options[id].every(n => Number.isInteger(n) && n >= 0 && n < 4)) && Number.isInteger(s.current) && s.current >= 0 && s.current < N && s.answers && Array.isArray(s.flags) && Number.isFinite(s.started)) { state = s; return true } } catch (e) { storageOK = false } return false }
+    function node(tag, text, className) { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (className) el.className = className; return el }
+    function own(id) { return Object.prototype.hasOwnProperty.call(state.answers, id) }
+    function status(id) { return !own(id) ? "skip" : state.answers[id] === DB[id].answer ? "right" : "wrong" }
+    function stats() { const correct = state.order.filter(id => status(id) === "right").length, wrong = state.order.filter(id => status(id) === "wrong").length; return { correct, wrong, skipped: N - correct - wrong, answered: correct + wrong } }
+    function timeString(ms) { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? String(h).padStart(2, "0") + ":" : "") + String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") }
+    function tick() { if (state) $("timer").textContent = timeString((state.submitted || Date.now()) - state.started) }
+    function render() {
+      const s = stats(), review = !!state.submitted, id = state.order[state.current], q = DB[id];
+      $("hero-label").textContent = review ? "Completed assessment" : "Knowledge assessment";
+      $("hero-title").textContent = review ? "Review your assessment" : "AI Cybersecurity Exam — Lecture 06";
+      $("hero-subtitle").textContent = review ? "Review each answer and the explanation below." : "30 challenging questions · Single best answer · 1 point each";
+      $("count").textContent = s.answered; $("progress-fill").style.width = (s.answered / N * 100) + "%"; $("progress").setAttribute("aria-valuenow", s.answered);
+      $("stat-1-label").textContent = review ? "Correct" : "Remaining"; $("remaining").textContent = review ? s.correct : N - s.answered;
+      $("stat-2-label").textContent = review ? "Incorrect" : "Flagged"; $("flag-count").textContent = review ? s.wrong : state.flags.length; $("flag-count").style.color = review ? "var(--red)" : "var(--yellow)";
+      $("stat-3-label").textContent = review ? "Unanswered" : "Questions"; $("stat-3").textContent = review ? s.skipped : N;
+      $("topic").textContent = q.topic.toUpperCase(); $("question-count").textContent = "QUESTION " + String(state.current + 1).padStart(2, "0") + " / " + N; $("kind").textContent = q.kind; $("question-title").textContent = q.prompt;
+      $("flag").classList.toggle("hidden", review); $("flag").classList.toggle("active", state.flags.includes(id)); $("flag").setAttribute("aria-pressed", String(state.flags.includes(id))); $("flag-text").textContent = state.flags.includes(id) ? "Flagged" : "Flag for review";
+      $("table").replaceChildren();
+      if (q.table) { const wrap = node("div", undefined, "data-table"), t = node("table"), thead = node("thead"), tr = node("tr"); q.table.headers.forEach(h => { const th = node("th", h); th.scope = "col"; tr.append(th) }); thead.append(tr); t.append(thead); const tb = node("tbody"); q.table.rows.forEach(row => { const r = node("tr"); row.forEach(v => r.append(node("td", v))); tb.append(r) }); t.append(tb); wrap.append(t); $("table").append(wrap) }
+      $("options").replaceChildren();
+      state.options[id].forEach((actual, index) => { const selected = own(id) && state.answers[id] === actual; const b = node("button", undefined, "choice"); b.type = "button"; b.dataset.option = String(actual); b.setAttribute("aria-pressed", String(selected)); b.disabled = review; if (selected) b.classList.add("selected"); if (review && actual === q.answer) b.classList.add("correct"); if (review && selected && actual !== q.answer) b.classList.add("wrong"); b.append(node("span", String.fromCharCode(65 + index), "letter"), node("span", q.options[actual], "option-text")); const marker = node("span", undefined, "radio-indicator"); marker.setAttribute("aria-hidden", "true"); b.append(marker); b.addEventListener("click", () => choose(actual)); $("options").append(b) });
+      $("explanation").className = "explanation" + (review ? "" : " hidden") + (review && status(id) === "wrong" ? " wrong" : review && status(id) === "skip" ? " skipped" : ""); if (review) { const result = status(id); $("explanation-title").textContent = result === "right" ? "Correct answer" : result === "wrong" ? "Incorrect · correct answer: " + String.fromCharCode(65 + state.options[id].indexOf(q.answer)) : "Unanswered · correct answer: " + String.fromCharCode(65 + state.options[id].indexOf(q.answer)); $("explanation-text").textContent = q.explain }
+      let visible = visibleIndices(), pos = visible.indexOf(state.current);
+      $("previous").disabled = pos <= 0; $("next").disabled = review && pos >= visible.length - 1; $("next").textContent = (!review && state.current === N - 1) ? "Submit →" : "Next →";
+      $("clear").classList.toggle("hidden", review); $("clear").disabled = !own(id);
+      $("navigator-title").textContent = review ? "Answer navigator" : "Question navigator"; $("navigator-desc").textContent = review ? "Select a question to examine the result." : "Jump to any question.";
+      $("navigator").replaceChildren();
+      visible.forEach(i => { const qid = state.order[i], b = node("button", String(i + 1), "nav-btn"); b.type = "button"; b.title = "Question " + (i + 1) + (review ? " · " + status(qid) : own(qid) ? " · Answered" : " · Unanswered"); b.setAttribute("aria-label", b.title); if (i === state.current) { b.classList.add("active"); b.setAttribute("aria-current", "step") } if (review) b.classList.add("result-" + status(qid)); else { if (own(qid)) b.classList.add("done"); if (state.flags.includes(qid)) b.classList.add("flagged") } b.addEventListener("click", () => go(i, true)); $("navigator").append(b) })
+      $("review-count").classList.toggle("hidden", !review); $("review-count").textContent = visible.length + " questions displayed";
+      $("submit").classList.toggle("hidden", review); $("shortcut-card").classList.toggle("hidden", review); $("filter").classList.toggle("hidden", !review);
+      document.querySelectorAll("[data-filter]").forEach(el => el.classList.toggle("active", el.dataset.filter === reviewFilter));
+      $("legend").innerHTML = review ? '<span><i class="swatch done"></i> Correct</span><span><i class="swatch wrong"></i> Incorrect</span><span><i class="swatch skip"></i> Unanswered</span><span><i class="swatch current"></i> Current</span>' : '<span><i class="swatch done"></i> Answered</span><span><i class="swatch"></i> Unanswered</span><span><i class="swatch flagged"></i> Flagged</span><span><i class="swatch current"></i> Current</span>';
+      $("results").classList.toggle("hidden", !review); if (review) renderResults(s);
+      tick()
+    }
+    function visibleIndices() { return state.order.map((id, i) => i).filter(i => !state.submitted || reviewFilter === "all" || status(state.order[i]) === reviewFilter) }
+    function renderResults(s) { const pct = Math.round(s.correct / N * 100); $("score-ring").style.setProperty("--percent", pct); $("score-ring").style.setProperty("--ring", pct >= 70 ? "var(--cyan)" : pct >= 50 ? "var(--yellow)" : "var(--red)"); $("score-percent").textContent = pct + "%"; $("score-fraction").textContent = s.correct + " / " + N + " points"; $("correct-total").textContent = s.correct; $("wrong-total").textContent = s.wrong; $("skip-total").textContent = s.skipped; $("result-message").textContent = pct >= 90 ? "Excellent coverage. Review any missed items to reinforce your understanding." : pct >= 70 ? "Strong result. Focus your revision on the topics with incorrect answers." : pct >= 50 ? "Review the explanations and work through the calculation methods again." : "Revisit the core concepts and calculation steps before attempting the quiz again."; const t = $("topic-performance"); t.replaceChildren(node("h3", "Performance by topic")); for (const topic of [...new Set(QUESTIONS.map(q => q.topic))]) { const qs = QUESTIONS.filter(q => q.topic === topic), right = qs.filter(q => status(q.id) === "right").length; const row = node("div", undefined, "topic-row"), m = node("div", undefined, "meter"), fill = node("div"); fill.style.width = (right / qs.length * 100) + "%"; m.append(fill); row.append(node("span", topic), m, node("output", right + " / " + qs.length)); t.append(row) } }
+    function choose(actual) { if (state.submitted) return; state.answers[state.order[state.current]] = actual; save(); render(); const buttons = [...$("options").querySelectorAll("button")]; buttons.find(b => b.dataset.option === String(actual))?.focus({ preventScroll: true }) }
+    function go(i, scroll = false) { if (i < 0 || i >= N) return; state.current = i; save(); render(); if (scroll && innerWidth < 721) $("question-card").scrollIntoView({ block: "start", behavior: "smooth" }) }
+    function adjacent(delta) { const visible = visibleIndices(), i = visible.indexOf(state.current); if (!state.submitted && i === visible.length - 1 && delta === 1) { requestSubmit(); return } if (i + delta >= 0 && i + delta < visible.length) go(visible[i + delta], true) }
+    function flag() { if (state.submitted) return; let id = state.order[state.current]; if (state.flags.includes(id)) state.flags = state.flags.filter(x => x !== id); else state.flags.push(id); save(); render() }
+    function ask(title, body, label, action) { $("dialog-title").textContent = title; $("dialog-text").textContent = body; $("confirm").textContent = label; dialogAction = action; $("confirm-dialog").showModal() }
+    function requestSubmit() { if (state.submitted) return; const s = stats(); ask("Submit assessment?", s.skipped ? ("You have " + s.skipped + " unanswered question" + (s.skipped === 1 ? "" : "s") + ". Unanswered items receive zero points. After submission all answers will be locked and explanations revealed.") : "All 30 questions are answered. Submission locks your responses and reveals the detailed answer review.", "Submit", () => { state.submitted = Date.now(); state.current = 0; reviewFilter = "all"; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }) }) }
+    function requestRestart() { ask("Start a new attempt?", "This clears the current attempt and randomizes the questions and all four answer choices again.", "Start new attempt", () => { startNew(); window.scrollTo({ top: 0, behavior: "smooth" }) }) }
+    function showToast(message) { $("toast").textContent = message; $("toast").style.display = "block"; clearTimeout(toastHandle); toastHandle = setTimeout(() => $("toast").style.display = "none", 2500) }
+    function downloadReport() { if (!state.submitted) return; const s = stats(); const lines = ["AI SECURITY ASSESSMENT — RESULTS", "Score: " + s.correct + "/" + N + " (" + Math.round(s.correct / N * 100) + "%)", "Correct: " + s.correct + " | Incorrect: " + s.wrong + " | Unanswered: " + s.skipped, "Elapsed: " + timeString(state.submitted - state.started), ""]; state.order.forEach((id, i) => { const q = DB[id]; lines.push((i + 1) + ". [" + status(id).toUpperCase() + "] " + q.prompt, "Your answer: " + (own(id) ? q.options[state.answers[id]] : "Unanswered"), "Correct answer: " + q.options[q.answer], "Explanation: " + q.explain, "") }); const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" })); const a = node("a"); a.href = url; a.download = "AI_Security_Lecture06_Result.txt"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast("Result report downloaded") }
+    $("previous").addEventListener("click", () => adjacent(-1)); $("next").addEventListener("click", () => adjacent(1)); $("flag").addEventListener("click", flag); $("clear").addEventListener("click", () => { if (!state.submitted) { delete state.answers[state.order[state.current]]; save(); render() } }); $("submit").addEventListener("click", requestSubmit); $("restart").addEventListener("click", requestRestart); $("retry").addEventListener("click", requestRestart); $("download-report").addEventListener("click", downloadReport); $("cancel").addEventListener("click", () => $("confirm-dialog").close()); $("confirm").addEventListener("click", () => { const a = dialogAction; $("confirm-dialog").close(); if (a) a() }); $("confirm-dialog").addEventListener("close", () => dialogAction = null);
+    document.querySelectorAll("[data-filter]").forEach(b => b.addEventListener("click", () => { const prior = reviewFilter; reviewFilter = b.dataset.filter; const visible = visibleIndices(); if (visible.length === 0) { reviewFilter = prior; showToast("No questions match that filter."); return } if (!visible.includes(state.current)) state.current = visible[0]; save(); render() }));
+    document.addEventListener("keydown", e => { if ($("confirm-dialog").open || e.altKey || e.ctrlKey || e.metaKey || e.repeat || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return; if (e.key === "ArrowLeft") { e.preventDefault(); adjacent(-1) } else if (e.key === "ArrowRight") { e.preventDefault(); adjacent(1) } else if (!state.submitted && /^[1-4]$/.test(e.key)) { e.preventDefault(); choose(state.options[state.order[state.current]][Number(e.key) - 1]) } else if (!state.submitted && e.key.toLowerCase() === "f") { e.preventDefault(); flag() } });
+    if (load()) { save(); render() } else startNew(); setInterval(tick, 1000);
+  </script>
+</body>
+
+</html>
